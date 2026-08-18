@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#071418" />
+  <meta name="description" content="Archives de la Brigade Scientifique — Corps des Pourfendeurs" />
+  <title>Archives — Brigade Scientifique</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <div class="particles" aria-hidden="true"></div>
+
+  <section id="loginView" class="login-view">
+    <div class="login-shell">
+      <div class="login-card glass">
+        <div class="crest-wrap">
+          <div class="crest">科</div>
+          <span class="crest-ring"></span>
+        </div>
+        <p class="eyebrow">CORPS DES POURFENDEURS · UNITÉ DE RECHERCHE</p>
+        <h1>Archives Scientifiques</h1>
+        <p class="subtitle">Brigade Scientifique — consultation, recherche et conservation des dossiers.</p>
+
+        <div class="security-strip">
+          <span class="pulse-dot"></span>
+          <span id="connectionLabel">Mode local sécurisé par rôle</span>
+        </div>
+
+        <div class="role-tabs" role="tablist" aria-label="Choisir un niveau d'accès">
+          <button class="role-tab active" type="button" data-role="member">Membre de la brigade</button>
+          <button class="role-tab" type="button" data-role="responsable">Responsable</button>
+        </div>
+
+        <form id="loginForm" autocomplete="off">
+          <label for="displayName">Nom / pseudonyme</label>
+          <input id="displayName" maxlength="50" placeholder="Ex. Shinrin Kazehara" required />
+
+          <label for="password">Mot de passe d'accès</label>
+          <div class="password-wrap">
+            <input id="password" type="password" autocomplete="current-password" required />
+            <button type="button" id="togglePassword" class="icon-btn" aria-label="Afficher le mot de passe">◉</button>
+          </div>
+
+          <button class="primary-btn login-btn" type="submit">Accéder aux archives</button>
+          <p id="loginError" class="error-message" aria-live="polite"></p>
+        </form>
+
+        <div class="permission-note" id="permissionNote">
+          <strong>Membre :</strong> création d'archives et consultation de l'ensemble des dossiers. Aucune notation ni gestion des archives d'autrui.
+        </div>
+      </div>
+
+      <div class="login-aside glass">
+        <p class="eyebrow">PROTOCOLE D'ARCHIVAGE</p>
+        <h2>Chaque découverte laisse une trace.</h2>
+        <p>Centralisez les analyses, observations de terrain, résultats expérimentaux et conclusions de la Brigade Scientifique dans un espace commun.</p>
+        <div class="mini-stats">
+          <div><strong>01</strong><span>Soumettre</span></div>
+          <div><strong>02</strong><span>Consulter</span></div>
+          <div><strong>03</strong><span>Évaluer</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="appView" class="app-view hidden">
+    <header class="topbar glass">
+      <div class="brand-block">
+        <div class="mini-crest">科</div>
+        <div>
+          <p class="eyebrow">BRIGADE SCIENTIFIQUE</p>
+          <h2>Registre central des archives</h2>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="identity-chip">
+          <span id="currentUserName"></span>
+          <strong id="roleBadge"></strong>
+        </div>
+        <button id="logoutBtn" class="secondary-btn" type="button">Déconnexion</button>
+      </div>
+    </header>
+
+    <div id="sharedModeBanner" class="shared-mode-banner hidden" role="status"></div>
+
+    <main class="layout">
+      <aside class="sidebar glass">
+        <div class="sidebar-header">
+          <div>
+            <p class="eyebrow">BASE DOCUMENTAIRE</p>
+            <h3>Archives</h3>
+          </div>
+          <span id="archiveCount" class="count-badge">0</span>
+        </div>
+
+        <button id="newArchiveBtn" class="primary-btn full" type="button">+ Nouveau rapport d'archive</button>
+
+        <div class="filters">
+          <label for="searchInput">Recherche</label>
+          <input id="searchInput" type="search" placeholder="Titre, auteur, code..." />
+
+          <div class="filter-grid">
+            <div>
+              <label for="categoryFilter">Catégorie</label>
+              <select id="categoryFilter">
+                <option value="">Toutes</option>
+              </select>
+            </div>
+            <div>
+              <label for="statusFilter">Statut</label>
+              <select id="statusFilter">
+                <option value="">Tous</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="archive-list-head">
+          <span>Dossiers enregistrés</span>
+          <button id="refreshBtn" class="text-btn" type="button">Actualiser</button>
+        </div>
+        <div id="archiveList" class="archive-list"></div>
+      </aside>
+
+      <section class="content">
+        <div id="emptyState" class="empty-state glass hidden">
+          <div class="empty-icon">⌁</div>
+          <h2>Aucune archive sélectionnée</h2>
+          <p>Choisissez un dossier dans le registre ou créez un nouveau rapport scientifique.</p>
+        </div>
+
+        <div id="archiveView" class="archive-view hidden">
+          <section class="archive-hero glass">
+            <div class="hero-main">
+              <div class="hero-kicker">
+                <span id="archiveCode" class="code-chip"></span>
+                <span id="archiveConfidentiality" class="confidentiality-chip"></span>
+              </div>
+              <h1 id="archiveTitle"></h1>
+              <p id="archiveSubject" class="hero-subject"></p>
+              <div id="archiveMeta" class="meta-row"></div>
+            </div>
+            <div class="hero-side">
+              <span id="archiveStatus" class="status-pill"></span>
+              <div id="responsableControls" class="responsable-controls hidden">
+                <button id="editArchiveBtn" class="secondary-btn" type="button">Modifier</button>
+                <button id="deleteArchiveBtn" class="danger-btn" type="button">Supprimer</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="intel-strip glass">
+            <div><span>Catégorie</span><strong id="intelCategory">—</strong></div>
+            <div><span>Priorité</span><strong id="intelPriority">—</strong></div>
+            <div><span>Lieu / origine</span><strong id="intelLocation">—</strong></div>
+            <div><span>Évaluation</span><strong id="intelScore">—</strong></div>
+          </section>
+
+          <div id="sectionsGrid" class="sections-grid"></div>
+
+          <section class="review-panel glass">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">VALIDATION HIÉRARCHIQUE</p>
+                <h2>Évaluations des responsables</h2>
+              </div>
+              <div id="averageScore" class="average-score">—/10</div>
+            </div>
+
+            <div id="memberReviewNotice" class="member-review-notice">
+              Les membres peuvent consulter les évaluations, mais seuls les responsables peuvent noter et commenter un dossier.
+            </div>
+
+            <form id="reviewForm" class="review-form hidden">
+              <div class="field-grid compact">
+                <div>
+                  <label for="reviewScore">Note /10</label>
+                  <input id="reviewScore" type="number" min="0" max="10" step="0.5" required />
+                </div>
+                <div>
+                  <label for="reviewVerdict">Avis</label>
+                  <select id="reviewVerdict" required>
+                    <option value="Validé">Validé</option>
+                    <option value="À approfondir">À approfondir</option>
+                    <option value="Révision demandée">Révision demandée</option>
+                    <option value="Classé sensible">Classé sensible</option>
+                  </select>
+                </div>
+              </div>
+              <label for="reviewComment">Commentaire du responsable</label>
+              <textarea id="reviewComment" rows="4" maxlength="1200" placeholder="Analyse, correction, recommandation..." required></textarea>
+              <button class="primary-btn" type="submit">Enregistrer l'évaluation</button>
+            </form>
+
+            <div id="reviewsList" class="reviews-list"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="archiveDialog" class="archive-dialog">
+    <form id="archiveForm" method="dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">DOSSIER SCIENTIFIQUE</p>
+          <h2 id="dialogTitle">Nouveau rapport d'archive</h2>
+        </div>
+        <button id="closeDialogBtn" class="icon-btn" type="button" aria-label="Fermer">×</button>
+      </div>
+
+      <input id="archiveIdField" type="hidden" />
+
+      <div class="field-grid">
+        <div class="span-2">
+          <label for="titleField">Titre du dossier</label>
+          <input id="titleField" maxlength="120" placeholder="Ex. Analyse d'un échantillon sanguin atypique" required />
+        </div>
+        <div>
+          <label for="categoryField">Catégorie</label>
+          <select id="categoryField" required></select>
+        </div>
+        <div>
+          <label for="priorityField">Priorité</label>
+          <select id="priorityField" required></select>
+        </div>
+        <div>
+          <label for="confidentialityField">Confidentialité</label>
+          <select id="confidentialityField" required></select>
+        </div>
+        <div id="initialStatusNotice" class="status-initial-notice">
+          <span>Statut initial</span>
+          <strong>En attente</strong>
+          <small>Automatique à la création. Seul un responsable peut le modifier ensuite.</small>
+        </div>
+        <div id="statusFieldWrap" class="hidden">
+          <label for="statusField">Statut</label>
+          <select id="statusField"></select>
+        </div>
+        <div class="span-2">
+          <label for="subjectField">Objet / sujet étudié</label>
+          <input id="subjectField" maxlength="180" placeholder="Sujet, organisme, substance, phénomène..." required />
+        </div>
+        <div class="span-2">
+          <label for="locationField">Lieu / origine</label>
+          <input id="locationField" maxlength="140" placeholder="Laboratoire, région, mission, provenance de l'échantillon..." />
+        </div>
+      </div>
+
+      <div id="archiveSectionFields" class="archive-section-fields"></div>
+
+      <div class="dialog-actions">
+        <button id="cancelArchiveBtn" class="secondary-btn" type="button">Annuler</button>
+        <button class="primary-btn" type="submit">Enregistrer l'archive</button>
+      </div>
+      <p id="archiveFormError" class="error-message"></p>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
